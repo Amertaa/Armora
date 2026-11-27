@@ -53,4 +53,29 @@
   --duration-fast: 180ms;
   --duration-normal: 350ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * shadcn/ui semantic tokens, mapped onto the ARMORA palette above.
+   * global.css exposes them to Tailwind (bg-primary, text-muted-foreground…).
+   * Note: shadcn's --muted is a subtle surface; ARMORA's --color-muted is
+   * the muted text colour, which shadcn calls --muted-foreground.
+   */
+  --background: var(--color-background);
+  --foreground: var(--color-text);
+  --card: var(--color-background);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-paper);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-paper);
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-primary);
+  --muted: var(--color-surface);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-primary);
+  --destructive: var(--color-error);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-tech-blue);
 }

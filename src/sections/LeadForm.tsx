@@ -7,8 +7,12 @@ import {
   RotateCcw,
   ArrowRight,
 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   NativeSelect,
   NativeSelectOption,
@@ -107,17 +111,17 @@ export function LeadForm({
             <em>{t.lead.italic}</em>
           </h2>
           <p>{t.lead.intro}</p>
-          <span className="development-badge">
+          <Badge variant="outline" className="development-badge">
             <span className="status-dot" />
             {t.lead.status}
-          </span>
+          </Badge>
           <div className="lead-brand-detail" aria-hidden="true">
             A<span>✳</span>
           </div>
         </div>
         <div className="form-area">
           {status === 'success' && submittedScent === preferredScent ? (
-            <div
+            <Card
               aria-live="polite"
               className="form-success"
               ref={statusRef}
@@ -150,7 +154,7 @@ export function LeadForm({
                   {t.lead.delete}
                 </Button>
               )}
-            </div>
+            </Card>
           ) : (
             <form
               ref={formRef}
@@ -162,10 +166,10 @@ export function LeadForm({
               <fieldset disabled={status === 'loading'}>
                 <div className="form-row">
                   <div className="field">
-                    <label htmlFor="lead-name">
+                    <Label htmlFor="lead-name">
                       {t.lead.name}
                       <span aria-hidden="true"> *</span>
-                    </label>
+                    </Label>
                     <Input
                       id="lead-name"
                       name="name"
@@ -181,10 +185,10 @@ export function LeadForm({
                     {errorFor('name')}
                   </div>
                   <div className="field">
-                    <label htmlFor="lead-email">
+                    <Label htmlFor="lead-email">
                       {t.lead.email}
                       <span aria-hidden="true"> *</span>
-                    </label>
+                    </Label>
                     <Input
                       id="lead-email"
                       name="email"
@@ -204,10 +208,10 @@ export function LeadForm({
                   </div>
                 </div>
                 <div className="field">
-                  <label htmlFor="lead-scent">
+                  <Label htmlFor="lead-scent">
                     {t.lead.scent}
                     <span aria-hidden="true"> *</span>
-                  </label>
+                  </Label>
                   <NativeSelect
                     id="lead-scent"
                     name="scent"
@@ -238,9 +242,9 @@ export function LeadForm({
                   {errorFor('scent')}
                 </div>
                 <div className="field">
-                  <label htmlFor="lead-message">
+                  <Label htmlFor="lead-message">
                     {t.lead.message} <span>{t.lead.optional}</span>
-                  </label>
+                  </Label>
                   <Textarea
                     id="lead-message"
                     name="message"
@@ -290,10 +294,10 @@ export function LeadForm({
             </form>
           )}
           {status === 'error' && (
-            <div role="alert" className="form-error">
-              <AlertCircle size={18} />
-              <p>{t.lead.error}</p>
-            </div>
+            <Alert variant="destructive" className="form-error">
+              <AlertCircle className="size-4.5" />
+              <AlertDescription>{t.lead.error}</AlertDescription>
+            </Alert>
           )}
           {status === 'deleted' && (
             <output className="deleted-note">{t.lead.deleted}</output>

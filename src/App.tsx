@@ -1,56 +1,55 @@
-import { useState } from 'react';
-import { Navbar } from './components/Navbar';
-import { Hero } from './sections/Hero';
-import { ProductConcept } from './sections/ProductConcept';
-import { Collection } from './sections/Collection';
-import { CaseShowcase } from './sections/CaseShowcase';
-import { ScentStory } from './sections/ScentStory';
-import { EverydayCarry } from './sections/EverydayCarry';
-import { ScentFinder } from './sections/ScentFinder';
-import { LeadForm } from './sections/LeadForm';
-import { Footer } from './sections/Footer';
-import { translations } from './data/translations';
-import { useLanguage } from './hooks/useLanguage';
+import { lazy } from 'react';
+import { Route, Routes } from 'react-router';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { RequireAuth } from './components/RequireAuth';
+import { SiteLayout } from './components/SiteLayout';
+import HomePage from './pages/HomePage';
+
+// The landing page loads eagerly; shop pages load on demand.
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
-  const { language, changeLanguage } = useLanguage();
-  const [preferredScent, setPreferredScent] = useState('');
-  const copy = translations[language];
   return (
-    <>
-      <Navbar copy={copy} language={language} onLanguage={changeLanguage} />
-      <main id="main">
-        <Hero copy={copy} />
-        <div className="brand-ribbon" aria-hidden="true">
-          <span>POCKET FRAGRANCE</span>
-          <span>✳</span>
-          <span>REUSABLE OBJECT</span>
-          <span>✳</span>
-          <span>PERSONAL STYLE</span>
-          <span>✳</span>
-          <span>CARRY A PLACE.</span>
-        </div>
-        <ProductConcept copy={copy} />
-        <Collection
-          copy={copy}
-          language={language}
-          onInterest={setPreferredScent}
-        />
-        <CaseShowcase copy={copy} />
-        <ScentStory copy={copy} />
-        <EverydayCarry copy={copy} />
-        <ScentFinder
-          copy={copy}
-          language={language}
-          onInterest={setPreferredScent}
-        />
-        <LeadForm
-          copy={copy}
-          preferredScent={preferredScent}
-          onPreferredScent={setPreferredScent}
-        />
-      </main>
-      <Footer copy={copy} language={language} onLanguage={changeLanguage} />
-    </>
+    <LanguageProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Routes>
+            <Route element={<SiteLayout />}>
+              {/* New routes also go in SPA_ROUTES in vite.config.ts. */}
+              <Route index element={<HomePage />} />
+              <Route path="shop" element={<ShopPage />} />
+              <Route path="cart" element={<CartPage />} />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+              <Route
+                path="account"
+                element={
+                  <RequireAuth>
+                    <AccountPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="admin"
+                element={
+                  <RequireAuth admin>
+                    <AdminPage />
+                  </RequireAuth>
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </CartProvider>
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

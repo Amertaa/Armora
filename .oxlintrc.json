@@ -23,7 +23,8 @@
   },
   "ignorePatterns": [
     "dist/**",
-    "coverage/**"
+    "coverage/**",
+    "src/lib/database.types.ts"
   ],
   "rules": {
     "no-array-constructor": "error",

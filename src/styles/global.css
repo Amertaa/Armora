@@ -1,18 +1,68 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 @source '../../components/ui';
+/* shadcn/ui theme: values live in tokens.css (--background, --primary, …). */
 @theme inline {
-  --color-primary: var(--color-midnight);
-  --color-primary-foreground: var(--color-paper);
-  --color-popover: var(--color-paper);
-  --color-popover-foreground: var(--color-midnight);
-  --color-muted-foreground: var(--color-muted);
-  --color-border: var(--color-line);
-  --color-input: var(--color-line);
-  --color-ring: var(--color-tech-blue);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+/* Orientation variants the shadcn components rely on (same as shadcn/tailwind.css);
+   Base UI marks Tabs/Separator with data-orientation. */
+@custom-variant data-horizontal {
+  &:where([data-orientation='horizontal']) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation='vertical']) {
+    @slot;
+  }
 }
 * {
   box-sizing: border-box;
+}
+/* shadcn Badge: ARMORA pills keep their own height, weight and rhythm. */
+[data-slot='badge'] {
+  height: auto;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+/* shadcn Card: ARMORA cards keep their own spacing, type and border. */
+.scent-card[data-slot='card'],
+.finder-panel[data-slot='card'],
+.form-success[data-slot='card'] {
+  gap: 0;
+  box-shadow: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+.scent-card[data-slot='card'],
+.finder-panel[data-slot='card'] {
+  padding: 0;
 }
 html {
   scroll-behavior: smooth;
@@ -132,6 +182,12 @@ nav a:hover,
     background var(--duration-fast);
   border: 1px solid transparent;
 }
+/* Links styled with buttonVariants() keep their original pill metrics. */
+a.button {
+  height: auto;
+  line-height: inherit;
+  background-clip: border-box;
+}
 .button:hover {
   transform: translateY(-2px);
 }
@@ -217,6 +273,16 @@ h1 em {
   font-size: var(--text-sm);
   font-weight: 600;
   transition: opacity var(--duration-fast);
+  background: transparent;
+}
+.hero-secondary {
+  height: auto;
+  padding: 0;
+  border: 0;
+  line-height: inherit;
+}
+.hero-secondary:hover {
+  text-decoration: none;
 }
 .hero-bottom {
   margin-top: auto;
@@ -409,7 +475,7 @@ h3 {
   align-items: center;
   white-space: nowrap;
 }
-.language-button[data-slot="button"] {
+.language-button[data-slot='toggle-group-item'] {
   min-width: 30px;
   min-height: 44px;
   padding: 0 5px;
@@ -422,11 +488,11 @@ h3 {
   font-weight: 450;
   box-shadow: none;
 }
-.language-button.active[data-slot="button"] {
+.language-button[data-pressed] {
   font-weight: 800;
   color: var(--color-text);
 }
-.language-button:hover[data-slot="button"] {
+.language-button:hover {
   opacity: 0.6;
 }
 .language-divider {
@@ -439,6 +505,7 @@ h3 {
   min-height: 44px;
   padding: 5px;
   color: var(--color-primary);
+  background: transparent;
 }
 .icon-button {
   width: 44px;
@@ -452,18 +519,18 @@ h3 {
   width: 23px;
   height: 23px;
 }
-[data-slot="dialog-overlay"] {
+[data-slot='dialog-overlay'],
+[data-slot='sheet-overlay'] {
   background: color-mix(in srgb, var(--color-primary) 38%, transparent);
   backdrop-filter: blur(8px);
   z-index: 60;
 }
-.mobile-menu[data-slot="dialog-content"] {
+.mobile-menu[data-slot='sheet-content'] {
   max-width: none;
   width: 100%;
-  top: 0;
-  left: 0;
-  transform: none;
-  translate: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  box-shadow: none;
   border-radius: 0;
   padding: 25px var(--page-gutter) 40px;
   gap: 20px;
@@ -623,6 +690,7 @@ h3 {
   letter-spacing: -0.06em;
 }
 .scent-card-index > span:last-child {
+  border: 0;
   padding: 6px 9px;
   background: color-mix(in srgb, var(--color-paper) 71%, transparent);
   border-radius: var(--radius-pill);
@@ -658,7 +726,7 @@ h3 {
   border-radius: var(--radius-pill);
   padding: 4px 9px;
 }
-.scent-explore[data-slot="button"] {
+.scent-explore[data-slot='button'] {
   display: flex;
   margin-top: 25px;
   border-top: 1px solid var(--color-line);
@@ -672,7 +740,7 @@ h3 {
   color: var(--color-primary);
   font-size: 11px;
 }
-.scent-explore[data-slot="button"] svg {
+.scent-explore[data-slot='button'] svg {
   width: 18px;
   height: 18px;
 }
@@ -690,7 +758,7 @@ h3 {
   color: var(--color-muted);
   text-align: right;
 }
-.scent-modal[data-slot="dialog-content"] {
+.scent-modal[data-slot='dialog-content'] {
   display: grid;
   grid-template-columns: 0.95fr 1fr;
   gap: 0;
@@ -731,13 +799,13 @@ h3 {
 .modal-copy {
   padding: 55px 35px 35px;
 }
-.scent-modal-title[data-slot="dialog-title"] {
+.scent-modal-title[data-slot='dialog-title'] {
   font-size: 40px;
   line-height: 1.15;
   margin-top: 16px;
   letter-spacing: -0.045em;
 }
-.scent-modal-story[data-slot="dialog-description"] {
+.scent-modal-story[data-slot='dialog-description'] {
   font-size: 14px;
   line-height: 1.8;
   color: var(--color-primary);
@@ -936,7 +1004,7 @@ h3 {
   gap: 21px;
 }
 .story-sequence li::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 36px;
   left: 65%;
@@ -1081,8 +1149,10 @@ h3 {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 28px;
+  width: auto;
+  align-items: stretch;
 }
-.mood-option[data-slot="button"] {
+.mood-option[data-slot='toggle-group-item'] {
   justify-content: flex-start;
   min-height: 52px;
   padding: 14px 15px;
@@ -1093,11 +1163,12 @@ h3 {
   border-radius: var(--radius-sm);
   font-size: 12px;
   transition: background var(--duration-fast);
+  background-clip: padding-box;
 }
-.mood-option:hover[data-slot="button"] {
+.mood-option:hover[data-slot='toggle-group-item'] {
   background: color-mix(in srgb, var(--color-paper) 56%, transparent);
 }
-.mood-option.selected[data-slot="button"] {
+.mood-option[data-pressed] {
   background: var(--color-primary);
   color: var(--color-paper);
   border-color: var(--color-primary);
@@ -1109,7 +1180,7 @@ h3 {
   border-radius: 50%;
   margin-left: auto;
 }
-.selected .mood-radio {
+[data-pressed] .mood-radio {
   background: var(--color-accent);
   border-color: var(--color-accent);
   box-shadow: inset 0 0 0 2px var(--color-primary);
@@ -1167,7 +1238,7 @@ h3 {
   border-radius: 50%;
   margin: 16px auto 5px;
 }
-.finder-explore[data-slot="button"] {
+.finder-explore[data-slot='button'] {
   min-height: 44px;
   height: auto;
   padding: 10px 15px;
@@ -1238,15 +1309,17 @@ h3 {
   margin-bottom: 20px;
 }
 .field label {
+  display: block;
   font-size: 11px;
   font-weight: 600;
+  line-height: inherit;
 }
 .field label span {
   font-weight: 400;
   color: var(--color-muted);
 }
-.field [data-slot="input"],
-.field [data-slot="textarea"],
+.field [data-slot='input'],
+.field [data-slot='textarea'],
 .field select {
   height: auto;
   min-height: 48px;
@@ -1260,27 +1333,27 @@ h3 {
   line-height: 1.5;
   width: 100%;
 }
-.field [data-slot="input"]:focus-visible,
-.field [data-slot="textarea"]:focus-visible,
+.field [data-slot='input']:focus-visible,
+.field [data-slot='textarea']:focus-visible,
 .field select:focus-visible {
   outline: 2px solid var(--color-tech-blue);
   outline-offset: 2px;
   border-color: var(--color-tech-blue);
 }
-.field [data-slot="native-select-wrapper"] {
+.field [data-slot='native-select-wrapper'] {
   width: 100%;
 }
 .field select {
   padding-right: 34px;
   text-overflow: ellipsis;
 }
-.field [data-slot="textarea"] {
+.field [data-slot='textarea'] {
   min-height: 100px;
   resize: vertical;
   max-height: 250px;
   field-sizing: fixed;
 }
-.field [aria-invalid="true"] {
+.field [aria-invalid='true'] {
   border-color: var(--color-error);
 }
 .field-error {
@@ -1293,7 +1366,7 @@ h3 {
   line-height: 1.75;
   margin-top: -1px;
 }
-.form-submit[data-slot="button"] {
+.form-submit[data-slot='button'] {
   width: 100%;
   height: auto;
   min-height: 51px;
@@ -1312,8 +1385,18 @@ h3 {
   line-height: 1.75;
   margin-top: 20px;
 }
+.form-error[data-slot='alert'] {
+  background: transparent;
+}
 .form-error svg {
   margin-top: 3px;
+  translate: none;
+}
+.form-error [data-slot='alert-description'] {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-wrap: wrap;
 }
 .form-success {
   display: flex;
@@ -1734,7 +1817,7 @@ h3 {
   .mood-tags span {
     font-size: 10px;
   }
-  .scent-explore[data-slot="button"] {
+  .scent-explore[data-slot='button'] {
     margin-top: 20px;
     min-height: 49px;
     font-size: 12px;
@@ -1749,7 +1832,7 @@ h3 {
     text-align: left;
     font-size: 10px;
   }
-  .scent-modal[data-slot="dialog-content"] {
+  .scent-modal[data-slot='dialog-content'] {
     display: block;
     max-height: 90dvh;
     width: calc(100% - 28px);
@@ -1765,10 +1848,10 @@ h3 {
   .modal-copy {
     padding: 27px 24px 28px;
   }
-  .scent-modal-title[data-slot="dialog-title"] {
+  .scent-modal-title[data-slot='dialog-title'] {
     font-size: 36px;
   }
-  .scent-modal-story[data-slot="dialog-description"] {
+  .scent-modal-story[data-slot='dialog-description'] {
     margin-block: 15px 25px;
   }
   .modal-copy > .button {
@@ -1940,7 +2023,7 @@ h3 {
   .mood-options {
     margin-top: 24px;
   }
-  .mood-option[data-slot="button"] {
+  .mood-option[data-slot='toggle-group-item'] {
     font-size: 12px;
     gap: 8px;
     padding: 14px 12px;
@@ -1977,8 +2060,8 @@ h3 {
   .field label {
     font-size: 12px;
   }
-  .field [data-slot="input"],
-  .field [data-slot="textarea"],
+  .field [data-slot='input'],
+  .field [data-slot='textarea'],
   .field select {
     font-size: 16px;
     min-height: 51px;
@@ -1992,7 +2075,7 @@ h3 {
   .privacy-note {
     font-size: 11px;
   }
-  .form-submit[data-slot="button"] {
+  .form-submit[data-slot='button'] {
     font-size: 13px;
   }
   .form-area {
@@ -2114,7 +2197,7 @@ h3 {
 .language-switch {
   margin: 0;
 }
-.clear-local-button[data-slot="button"] {
+.clear-local-button[data-slot='button'] {
   margin-top: 9px;
   height: auto;
   min-height: 40px;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { createServer } from 'vite';
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
@@ -13,7 +14,13 @@ try {
       configurable: true,
       value: { getItem: () => language },
     });
-    const html = renderToStaticMarkup(createElement(App));
+    const html = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/'] },
+        createElement(App),
+      ),
+    );
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     assert.equal(
       new Set(ids).size,

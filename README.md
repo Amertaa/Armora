@@ -1,6 +1,6 @@
 # ARMORA — Carry a Place.
 
-Landing page satu halaman untuk concept brand pocket fragrance ARMORA. Dibangun dengan React, TypeScript, Vite, CSS tokens, Lucide, serta beberapa komponen aksesibel Base UI/shadcn. Bahasa Indonesia menjadi default; preferensi ID/EN disimpan di browser.
+Landing page dan toko untuk concept brand pocket fragrance ARMORA. Dibangun dengan React, TypeScript, Vite, React Router, CSS tokens, Lucide, komponen aksesibel shadcn/ui (Base UI), dan Supabase sebagai backend (database, auth, RLS). Bahasa Indonesia menjadi default; preferensi ID/EN disimpan di browser.
 
 ## Menjalankan website
 
@@ -19,6 +19,10 @@ npm test         # Logika form, konten bilingual, rekomendasi, dan render halama
 npm run build    # Pemeriksaan TypeScript + build produksi ke dist/
 npm run preview  # Preview hasil build
 npm run format   # Rapikan source
+npm run db:start # Supabase lokal (butuh Docker)
+npm run db:reset # Terapkan ulang migrasi + seed lokal
+npm run test:db  # Uji RLS, harga, stok, dan alur order ke Supabase lokal
+npm run db:types # Regenerasi src/lib/database.types.ts dari skema lokal
 ```
 
 ## Isi landing page
@@ -39,22 +43,35 @@ src/
   assets/
     products/             # Render konsep produk dalam WebP
     visuals/              # Visual lifestyle dalam WebP
-  components/             # Brand, Navbar, LanguageSwitch, ScentDialog
+  components/             # Brand, Navbar, LanguageSwitch, ScentDialog, SiteLayout, RequireAuth
+    shop/                 # Feedback (alert, loading, status), QuantityStepper
+  context/                # LanguageContext, AuthContext (sesi + role), CartContext (localStorage)
+  pages/                  # Home, Shop, Cart (+checkout), Login, Register, Account, Admin, 404
+  lib/
+    supabase.ts           # Client Supabase (null bila env kosong)
+    commerce.ts           # Tipe, format Rupiah, ongkir, validasi checkout, pemetaan error
+    database.types.ts     # Tipe hasil `npm run db:types` (jangan diedit manual)
   sections/               # Section landing page
   data/
     media.ts              # Satu tempat pemetaan gambar
     products.ts           # Starter Kit, Refill, Case Only, Discovery Set
     scents.ts             # Identitas aroma, cerita ID/EN, rekomendasi mood
-    translations.ts       # translations.id dan translations.en
+    translations.ts       # translations.id dan translations.en (landing)
+    shopTranslations.ts   # Teks ID/EN untuk toko, akun, dan admin
     site.ts               # Nama brand, tagline, link sosial
   hooks/                  # Bahasa dan dukungan opsional WebMCP
   services/leadService.ts  # Validasi, local storage, dan adapter HTTP
   styles/
     tokens.css            # Warna, font, spacing, radius, shadow, motion
     global.css            # Layout, komponen, dan breakpoint responsif
-  App.tsx                 # Urutan section dan shared scent selection
+    shop.css              # Halaman toko, akun, dan admin
+  App.tsx                 # Provider + daftar route
   main.tsx                # Entry React dan import font/style
-components/ui/            # Primitive UI aksesibel yang digunakan
+components/ui/            # Primitive shadcn/ui (Button, Card, Dialog, Sheet, Tabs, Table, …)
+supabase/
+  migrations/             # Skema, RLS, RPC, dan data katalog (sumber kebenaran database)
+  seed.sql                # Akun demo KHUSUS lokal
+  config.jsonc            # Konfigurasi Supabase lokal
 lib/utils.ts              # Helper className primitive
 public/                   # Favicon, og.png, robots.txt
 index.html                # Metadata, title, social preview
@@ -68,6 +85,8 @@ docs/                     # Prompt gambar, catatan validasi dan keputusan
 **Logo / wordmark:** edit `src/components/Brand.tsx`. Wordmark saat ini menggunakan teks agar ringan. Untuk logo final, simpan SVG atau WebP ke `src/assets/`, import di komponen tersebut, lalu gunakan `<img alt="ARMORA" />`. Ubah juga teks wordmark mobile di `Navbar.tsx`, favicon `public/favicon.svg`, social card `public/og.png`, dan metadata `index.html` bila dibutuhkan.
 
 **Warna:** edit `src/styles/tokens.css`. Mulai dari `--color-primary`, `--color-accent`, `--color-background`, `--color-surface`, `--color-text`, dan `--color-muted`. Token surface khusus serta warna concept scent juga ada di sana. Transparansi dan garis di stylesheet diturunkan dari tokens memakai `color-mix()`. Gambar raster tidak berubah warna otomatis; ganti aset bila palette final berbeda. Warna theme browser ada di `index.html`; favicon dan social card merupakan aset tersendiri.
+
+**Komponen shadcn/ui:** primitive di `components/ui/` (Button, Badge, Card, Alert, Label, Input, Textarea, NativeSelect, Dialog, Sheet, ToggleGroup) memakai style `base-nova` di atas Base UI. Token semantik shadcn (`--background`, `--primary`, `--muted`, `--border`, `--ring`, dan seterusnya) dipetakan ke palette ARMORA di bagian bawah `tokens.css`, lalu diekspos ke Tailwind lewat `@theme inline` di `global.css`. Jadi warna komponen ikut berubah bila token ARMORA diganti. Link yang tampil sebagai tombol memakai `buttonVariants()` pada `<a>` agar semantik link tetap terjaga. Tambah komponen dengan `npx shadcn@latest add <nama>` atau lewat server MCP shadcn di `.mcp.json` (Claude Code: restart, lalu cek dengan `/mcp`).
 
 **Font:** edit `--font-body`, `--font-display`, dan `--font-editorial` di `tokens.css`. Manrope Variable saat ini di-host lokal melalui paket `@fontsource-variable/manrope`, di-import di `main.tsx`. Untuk font baru, tambahkan file/font package beserta lisensinya, import atau definisikan `@font-face`, lalu ubah token. Font editorial saat ini Georgia agar tidak memerlukan download tambahan.
 
@@ -116,26 +135,53 @@ Untuk menghubungkan backend:
 
 Adapter mengirim `{ name, email, scent, message }` yang telah dinormalisasi. Respons HTTP 2xx berarti berhasil; HTTP error, timeout 12 detik, dan network error ditampilkan sebagai kegagalan. Kegagalan remote tidak diam-diam dialihkan menjadi success lokal. Backend wajib memvalidasi ulang data dan mengatur origin/CORS yang tepat; tambahkan perlindungan spam serta kebijakan retensi sesuai kebutuhan sebelum menerima data pelanggan nyata. Variabel `VITE_*` bersifat publik: **jangan isi private key atau kredensial rahasia**.
 
-## Pengembangan e-commerce berikutnya
+## Toko & backend Supabase
 
-Pertahankan landing page sebagai halaman pengenalan, lalu tambahkan route collection/product berdasarkan ID di `scents.ts` dan `products.ts`. Integrasi API dapat ditempatkan di `src/services/`, misalnya `catalogService.ts` dan `cartService.ts`. Cart UI dapat ditambahkan di `src/components/` setelah katalog, SKU, stok, dan harga final tersedia.
+**Route:** `/shop` (katalog + filter aroma), `/cart` (keranjang + checkout), `/login` (tab Customer/Admin), `/register`, `/account` (pesanan customer), `/admin` (dashboard). Landing page tetap di `/`.
 
-Checkout, perhitungan harga tepercaya, order, payment verification, dan inventory harus dikelola server/provider commerce saat fase tersebut benar-benar dimulai. Saat ini tidak ada placeholder checkout atau cart yang menyesatkan.
+**Model akses (RLS):**
 
-Untuk QR, gunakan URL detail produk yang stabil setelah routenya tersedia. Teaser QR/NFC saat ini hanya roadmap; tidak ada NFC API, tag scanning, atau klaim packaging interaktif yang telah tersedia.
+- **Tamu** hanya membaca produk aktif.
+- **Customer** membaca/mengubah nama & nomor HP di profilnya, melihat pesanan sendiri, membuat pesanan lewat RPC `create_order`, dan membatalkan pesanan `pending` lewat `cancel_my_order`. Harga, ongkir (Rp15.000, gratis mulai Rp300.000), dan stok selalu dihitung di database; harga dari browser diabaikan.
+- **Admin** melihat semua pesanan, mengubah status (`pending → paid → processing → shipped → completed`, atau `cancelled` yang mengembalikan stok), serta menambah/mengubah produk. Status `completed`/`cancelled` bersifat final.
+- Pendaftaran selalu membuat customer. Role disimpan di `profiles.role` dan **tidak pernah** dibaca dari user metadata.
+
+**Pembayaran disimulasikan:** belum ada payment gateway. Customer memilih transfer bank atau COD, lalu admin menandai pesanan sebagai dibayar di `/admin`.
+
+### Supabase lokal (Docker)
+
+```bash
+npm run db:start   # pertama kali mengunduh image Docker
+npm run db:reset   # migrasi + seed
+```
+
+Isi `.env.local` dengan nilai dari `npx supabase status` (`VITE_SUPABASE_URL=http://127.0.0.1:54321` dan publishable key), lalu `npm run dev`. Akun demo lokal (password `armora123`): `admin@armora.test` dan `customer@armora.test`. Hentikan dengan `npx supabase stop`.
+
+### Project Supabase hosted
+
+1. Terapkan migrasi di `supabase/migrations/` (urut sesuai nama file): lewat MCP Supabase di Claude Code (`claude /mcp` → supabase → Authenticate), atau CLI: `npx supabase link --project-ref <ref>` lalu `npx supabase db push --remote`. `seed.sql` tidak ikut ke hosted.
+2. Isi `.env.local` (dan env hosting) dengan Project URL + publishable key dari _Project Settings → API_. Jangan pernah memakai secret/service_role key di `VITE_*`.
+3. _Authentication → URL Configuration_: set Site URL dan Redirect URLs ke domain website (link konfirmasi email mengarah ke `/login`).
+4. Daftar akun lewat `/register`, lalu jadikan admin dengan SQL Editor:
+
+   ```sql
+   update public.profiles set role = 'admin' where email = 'email-admin@contoh.com';
+   ```
+
+Tabel baru di Supabase tidak lagi otomatis terbuka ke Data API, jadi migrasi memberi `GRANT` eksplisit sekaligus `REVOKE` default lama. Saat menambah tabel, ikuti pola yang sama dan aktifkan RLS.
 
 ## Aksesibilitas dan verifikasi
 
 HTML semantik, label form, error per field, focus-visible, skip link, kontrol keyboard melalui primitive dialog, target sentuh, dan `prefers-reduced-motion` disediakan. Layout menggunakan breakpoint mobile/tablet/desktop tanpa width layar tetap.
 
-`npm test` memeriksa 12 kasus logika serta render halaman ID/EN, keunikan ID, anchor navigation, field form, dan label concept. Build melakukan typecheck dan lint mencakup aturan aksesibilitas statis.
+`npm test` memeriksa logika form, commerce (validasi checkout, ongkir, redirect aman, pemetaan error), serta render halaman ID/EN, keunikan ID, anchor navigation, field form, dan label concept. `npm run test:db` menguji RLS dan RPC terhadap Supabase lokal (eskalasi role, manipulasi harga, akses pesanan orang lain, stok atomik, status final). Build melakukan typecheck dan lint mencakup aturan aksesibilitas statis.
 
-Browser terhubung tidak tersedia pada sesi implementasi, jadi pemeriksaan visual, touch, focus trap, scroll restoration, dan overflow pada browser nyata belum diverifikasi. Checklist manual yang masih perlu dijalankan tersedia di `docs/validation.md`. Jangan menyamakan server render dengan uji interaksi browser.
+Alur toko dan admin (daftar, checkout, batal, login admin, ubah status/harga, tambah produk) serta overflow header 320–1280px sudah diuji otomatis di Chrome terhadap Supabase lokal. Touch di perangkat nyata, screen reader, dan focus trap secara manual belum diverifikasi. Checklist manual yang masih perlu dijalankan tersedia di `docs/validation.md`. Jangan menyamakan server render dengan uji interaksi browser.
 
 Dukungan opsional WebMCP menambahkan `select_armora_mood` hanya jika browser memiliki `document.modelContext`. Tool memakai aksi/state scent finder yang sama, memvalidasi input, tidak menangani data pribadi, dan dibersihkan saat komponen unmount. Browser yang tidak mendukung tetap mendapat seluruh fitur normal. Kontrak WebMCP belum diverifikasi pada konteks browser yang mendukung.
 
 ## Hosting
 
-`npm run build` menghasilkan website statis di `dist/`. Konfigurasi `.openai/hosting.json` menggunakan direktori tersebut. Proyek juga dapat di-host di layanan static hosting yang mendukung Vite. Jika domain berubah, perbarui URL absolut Open Graph dan X di `index.html`.
+`npm run build` menghasilkan website statis di `dist/`. Konfigurasi `.openai/hosting.json` menggunakan direktori tersebut. Karena static hosting tidak punya SPA fallback, build juga menyalin `index.html` ke folder tiap route (`dist/shop/`, `dist/admin/`, …) dan `dist/404.html`; route baru harus ditambahkan ke `SPA_ROUTES` di `vite.config.ts`. Proyek juga dapat di-host di layanan static hosting yang mendukung Vite. Jika domain berubah, perbarui URL absolut Open Graph dan X di `index.html`.
 
 Preview Sites disiapkan dengan akses privat pemilik; jangan menganggap URL tersebut sebagai peluncuran publik brand. Untuk versi publik, pastikan endpoint leads dan akun kontak nyata sudah siap jika ingin menerima pendaftaran.

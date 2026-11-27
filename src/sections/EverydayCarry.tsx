@@ -1,4 +1,5 @@
 import { Droplets, Palette, Link2, Footprints, RotateCcw } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { media } from '../data/media';
 import type { Copy } from '../data/translations';
 const icons = [Droplets, Palette, Link2, Footprints, RotateCcw];
@@ -53,7 +54,9 @@ export function EverydayCarry({ copy: t }: { copy: Copy }) {
           <p className="body-copy">{t.everyday.body}</p>
           <div className="carry-tags">
             {t.everyday.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
+              <Badge key={tag} variant="outline">
+                {tag}
+              </Badge>
             ))}
           </div>
           <span className="tiny-label">{t.everyday.caption}</span>

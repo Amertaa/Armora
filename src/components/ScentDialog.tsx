@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Link } from 'react-router';
+import { ArrowUpRight, ShoppingBag, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
   DialogTrigger,
@@ -13,6 +15,7 @@ import type { Scent, ScentId } from '../data/scents';
 import { media } from '../data/media';
 import type { Copy } from '../data/translations';
 import type { Language } from '../hooks/useLanguage';
+import { fill, useCopy } from '../hooks/useCopy';
 export function ScentDialog({
   scent,
   language,
@@ -28,6 +31,7 @@ export function ScentDialog({
   children: ReactNode;
   triggerClass?: string;
 }) {
+  const { t: shop } = useCopy();
   const [open, setOpen] = useState(false);
   const choosingScent = useRef(false);
   const detail = language === 'id' ? scent.idCopy : scent.enCopy;
@@ -91,12 +95,14 @@ export function ScentDialog({
           <p className="modal-detail">{detail.detail}</p>
           <div className="mood-tags">
             {detail.moods.map((m) => (
-              <span key={m}>{m}</span>
+              <Badge key={m} variant="outline">
+                {m}
+              </Badge>
             ))}
           </div>
           <p className="concept-notice">{t.collection.notice}</p>
           <a
-            className="button button-dark"
+            className={buttonVariants({ className: 'button button-dark' })}
             href="#contact"
             onClick={() => {
               choosingScent.current = true;
@@ -105,8 +111,18 @@ export function ScentDialog({
             }}
           >
             {t.collection.interest}
-            <ArrowUpRight size={17} />
+            <ArrowUpRight className="size-4.25" />
           </a>
+          <Link
+            to={`/shop?scent=${scent.id}`}
+            className={buttonVariants({
+              variant: 'outline',
+              className: 'button button-light modal-shop',
+            })}
+          >
+            {fill(shop.shop.buyScent, { name: scent.name })}
+            <ShoppingBag className="size-4.25" strokeWidth={1.6} />
+          </Link>
         </div>
       </DialogContent>
     </Dialog>

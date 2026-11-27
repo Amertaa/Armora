@@ -1,5 +1,9 @@
-import { Button } from '@/components/ui/button';
+import { Fragment } from 'react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Language } from '../hooks/useLanguage';
+
+const languages = ['id', 'en'] as const satisfies readonly Language[];
+
 export function LanguageSwitch({
   language,
   onChange,
@@ -10,25 +14,29 @@ export function LanguageSwitch({
   label: string;
 }) {
   return (
-    <fieldset className="language-switch" aria-label={label}>
-      {(['id', 'en'] as const).map((code, index) => (
-        <span key={code}>
+    <ToggleGroup
+      spacing={0}
+      value={[language]}
+      onValueChange={(value) => {
+        // Single-select: ignore the "unpress" of the active language.
+        const next = languages.find((code) => code === value[0]);
+        if (next) onChange(next);
+      }}
+      className="language-switch"
+      aria-label={label}
+    >
+      {languages.map((code, index) => (
+        <Fragment key={code}>
           {index > 0 && (
             <span className="language-divider" aria-hidden="true">
               /
             </span>
           )}
-          <Button
-            variant="ghost"
-            className={`language-button ${language === code ? 'active' : ''}`}
-            aria-pressed={language === code}
-            onClick={() => onChange(code)}
-            lang={code}
-          >
+          <ToggleGroupItem value={code} className="language-button" lang={code}>
             {code.toUpperCase()}
-          </Button>
-        </span>
+          </ToggleGroupItem>
+        </Fragment>
       ))}
-    </fieldset>
+    </ToggleGroup>
   );
 }

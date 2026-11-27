@@ -7,7 +7,8 @@ import {
   CloudSun,
   Sparkles,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
   moods,
   recommendScent,
@@ -38,7 +39,7 @@ export function ScentFinder({
       className="finder-section section container"
       aria-labelledby="finder-title"
     >
-      <div className="finder-panel">
+      <Card className="finder-panel">
         <div className="finder-copy">
           <span className="eyebrow">{t.finder.eyebrow}</span>
           <h2 id="finder-title">
@@ -47,24 +48,32 @@ export function ScentFinder({
             <em>{t.finder.italic}</em>
           </h2>
           <p>{t.finder.intro}</p>
-          <fieldset className="mood-options" aria-label={t.finder.question}>
+          <ToggleGroup
+            variant="outline"
+            value={mood ? [mood] : []}
+            onValueChange={(value) => {
+              // Single-select: keep the current mood when it is pressed again.
+              const next = moods.find((item) => item === value[0]);
+              if (next) setMood(next);
+            }}
+            className="mood-options"
+            aria-label={t.finder.question}
+          >
             {moods.map((item, i) => {
               const Icon = icons[i];
               return (
-                <Button
-                  variant="outline"
+                <ToggleGroupItem
                   key={item}
-                  className={`mood-option ${mood === item ? 'selected' : ''}`}
-                  aria-pressed={mood === item}
-                  onClick={() => setMood(item)}
+                  value={item}
+                  className="mood-option"
                 >
                   <Icon size={18} strokeWidth={1.5} />
                   {t.finder.moods[i]}
                   <span className="mood-radio" aria-hidden="true" />
-                </Button>
+                </ToggleGroupItem>
               );
             })}
-          </fieldset>
+          </ToggleGroup>
           <p className="finder-disclaimer">{t.finder.disclaimer}</p>
         </div>
         <div className={`finder-result ${scent ? `scent-${scent.id}` : ''}`}>
@@ -110,7 +119,7 @@ export function ScentFinder({
             </>
           )}
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

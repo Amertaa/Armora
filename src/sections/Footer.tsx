@@ -1,18 +1,26 @@
+import type { ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { ArrowUp, ArrowUpRight, Camera, Mail } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Brand } from '../components/Brand';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { site } from '../data/site';
-import type { Copy } from '../data/translations';
-import type { Language } from '../hooks/useLanguage';
-export function Footer({
-  copy: t,
-  language,
-  onLanguage,
-}: {
-  copy: Copy;
-  language: Language;
-  onLanguage: (lang: Language) => void;
-}) {
+import { useCopy } from '../hooks/useCopy';
+
+/** In-page anchor on the landing page; a route link to /#id elsewhere. */
+function SectionLink({ id, children }: { id: string; children: ReactNode }) {
+  const onHome = useLocation().pathname === '/';
+  return onHome ? (
+    <a href={`#${id}`}>{children}</a>
+  ) : (
+    <Link to={{ pathname: '/', hash: `#${id}` }}>{children}</Link>
+  );
+}
+
+export function Footer() {
+  const { copy: t, t: shop, language, changeLanguage: onLanguage } = useCopy();
+  const onHome = useLocation().pathname === '/';
   const social = [
     { name: 'Instagram', url: site.social.instagram, Icon: Camera },
     { name: 'TikTok', url: site.social.tiktok, Icon: ArrowUpRight },
@@ -33,10 +41,11 @@ export function Footer({
           </div>
           <div className="footer-links">
             <span className="tiny-label">{t.footer.navigation}</span>
-            <a href="#collection">{t.nav.collection}</a>
-            <a href="#case">{t.nav.case}</a>
-            <a href="#story">{t.nav.story}</a>
-            <a href="#contact">{t.nav.contact}</a>
+            <SectionLink id="collection">{t.nav.collection}</SectionLink>
+            <SectionLink id="case">{t.nav.case}</SectionLink>
+            <SectionLink id="story">{t.nav.story}</SectionLink>
+            <SectionLink id="contact">{t.nav.contact}</SectionLink>
+            <Link to="/shop">{shop.nav.shop}</Link>
           </div>
           <div className="footer-social">
             <span className="tiny-label">{t.footer.connect}</span>
@@ -56,13 +65,21 @@ export function Footer({
                 <div key={name} className="social-placeholder">
                   <Icon size={16} />
                   <span>{name}</span>
-                  <span>{t.footer.coming}</span>
+                  <Badge variant="outline">{t.footer.coming}</Badge>
                 </div>
               ),
             )}
           </div>
-          <a className="back-top" href="#home" aria-label={t.footer.top}>
-            <ArrowUp size={24} strokeWidth={1.4} />
+          <a
+            className={buttonVariants({
+              variant: 'outline',
+              size: 'icon',
+              className: 'back-top',
+            })}
+            href={onHome ? '#home' : '#main'}
+            aria-label={t.footer.top}
+          >
+            <ArrowUp className="size-6" strokeWidth={1.4} />
           </a>
         </div>
         <div className="footer-bottom">

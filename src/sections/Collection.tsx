@@ -1,4 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { scents, type ScentId } from '../data/scents';
 import { media } from '../data/media';
 import { ScentDialog } from '../components/ScentDialog';
@@ -35,8 +37,9 @@ export function Collection({
           {scents.map((scent) => {
             const detail = language === 'id' ? scent.idCopy : scent.enCopy;
             return (
-              <article
+              <Card
                 key={scent.id}
+                render={<article />}
                 className={`scent-card scent-${scent.id}`}
               >
                 <div className="scent-image">
@@ -50,16 +53,18 @@ export function Collection({
                   />
                   <div className="scent-card-index">
                     <span>{scent.number}</span>
-                    <span>{t.collection.concept}</span>
+                    <Badge variant="secondary">{t.collection.concept}</Badge>
                   </div>
                 </div>
-                <div className="scent-card-copy">
+                <CardContent className="scent-card-copy">
                   <h3>{scent.name}</h3>
                   <p className="scent-character">{scent.character}</p>
                   <p className="scent-story">{detail.story}</p>
                   <div className="mood-tags">
                     {detail.moods.slice(0, 3).map((m) => (
-                      <span key={m}>{m}</span>
+                      <Badge key={m} variant="outline">
+                        {m}
+                      </Badge>
                     ))}
                   </div>
                   <ScentDialog
@@ -71,8 +76,8 @@ export function Collection({
                     {t.collection.explore}
                     <ArrowUpRight size={18} />
                   </ScentDialog>
-                </div>
-              </article>
+                </CardContent>
+              </Card>
             );
           })}
         </div>

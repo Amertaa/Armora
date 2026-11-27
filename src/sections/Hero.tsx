@@ -1,4 +1,5 @@
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
 import { media } from '../data/media';
 import type { Copy } from '../data/translations';
 export function Hero({ copy: t }: { copy: Copy }) {
@@ -22,13 +23,22 @@ export function Hero({ copy: t }: { copy: Copy }) {
           {t.hero.description}
         </p>
         <div className="hero-actions">
-          <a className="button button-dark" href="#collection">
+          <a
+            href="#collection"
+            className={buttonVariants({ className: 'button button-dark' })}
+          >
             {t.hero.cta}
-            <ArrowUpRight size={18} />
+            <ArrowUpRight className="size-4.5" />
           </a>
-          <a className="text-link" href="#concept">
+          <a
+            href="#concept"
+            className={buttonVariants({
+              variant: 'link',
+              className: 'text-link hero-secondary',
+            })}
+          >
             {t.hero.secondary}
-            <ArrowDownRight size={17} />
+            <ArrowDownRight className="size-4.25" />
           </a>
         </div>
         <div className="hero-bottom">
