@@ -34,7 +34,7 @@ npm run db:types # Regenerasi src/lib/database.types.ts dari skema lokal
 - Modal aroma, CTA yang mengisi pilihan aroma di form, mobile menu, ID/EN.
 - First Drop dalam pengembangan, form minat, teaser QR/NFC, dan kontak.
 
-Tidak ada checkout, pembayaran, akun pelanggan, keranjang, atau inventori pada versi ini. Tidak ada tanggal rilis, harga, formula parfum final, akun sosial aktif, atau bukti sosial yang dibuat-buat.
+Landing page tidak menampilkan tanggal rilis, harga, formula parfum final, akun sosial aktif, atau bukti sosial yang dibuat-buat. Keranjang, checkout, akun pelanggan, dan inventori ada di toko (lihat [Toko & backend Supabase](#toko--backend-supabase)).
 
 ## Struktur proyek
 
@@ -161,7 +161,8 @@ Isi `.env.local` dengan nilai dari `npx supabase status` (`VITE_SUPABASE_URL=htt
 
 1. Terapkan migrasi di `supabase/migrations/` (urut sesuai nama file): lewat MCP Supabase di Claude Code (`claude /mcp` → supabase → Authenticate), atau CLI: `npx supabase link --project-ref <ref>` lalu `npx supabase db push --remote`. `seed.sql` tidak ikut ke hosted.
 2. Isi `.env.local` (dan env hosting) dengan Project URL + publishable key dari _Project Settings → API_. Jangan pernah memakai secret/service_role key di `VITE_*`.
-3. _Authentication → URL Configuration_: set Site URL dan Redirect URLs ke domain website (link konfirmasi email mengarah ke `/login`).
+3. _Authentication → URL Configuration_: set Site URL dan Redirect URLs ke domain website (link konfirmasi email mengarah ke `/login`). Untuk development tambahkan `http://127.0.0.1:5173/**`.
+   Hosted mewajibkan konfirmasi email, sedangkan SMTP bawaan Supabase hanya mengirim ke anggota tim project dan dibatasi per jam. Untuk pelanggan sungguhan pasang SMTP sendiri di _Authentication → Emails → SMTP Settings_ (mis. Resend, Brevo). Untuk demo, matikan _Confirm email_ di _Authentication → Sign In / Providers → Email_.
 4. Daftar akun lewat `/register`, lalu jadikan admin dengan SQL Editor:
 
    ```sql
