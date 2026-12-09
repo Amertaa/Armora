@@ -12,6 +12,7 @@ export default function NotFoundPage() {
         <p>{t.common.notFoundBody}</p>
       </PageHeader>
       <Link
+        viewTransition
         to="/"
         className={buttonVariants({ className: 'button button-dark' })}
       >

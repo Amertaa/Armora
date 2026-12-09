@@ -14,7 +14,9 @@ function SectionLink({ id, children }: { id: string; children: ReactNode }) {
   return onHome ? (
     <a href={`#${id}`}>{children}</a>
   ) : (
-    <Link to={{ pathname: '/', hash: `#${id}` }}>{children}</Link>
+    <Link viewTransition to={{ pathname: '/', hash: `#${id}` }}>
+      {children}
+    </Link>
   );
 }
 
@@ -45,7 +47,9 @@ export function Footer() {
             <SectionLink id="case">{t.nav.case}</SectionLink>
             <SectionLink id="story">{t.nav.story}</SectionLink>
             <SectionLink id="contact">{t.nav.contact}</SectionLink>
-            <Link to="/shop">{shop.nav.shop}</Link>
+            <Link viewTransition to="/shop">
+              {shop.nav.shop}
+            </Link>
           </div>
           <div className="footer-social">
             <span className="tiny-label">{t.footer.connect}</span>

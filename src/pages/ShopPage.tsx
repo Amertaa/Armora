@@ -156,7 +156,9 @@ function ProductCard({ product }: { product: Product }) {
           {inCart > 0 && (
             <>
               {fill(t.shop.inCart, { count: inCart })} ·{' '}
-              <Link to="/cart">{t.shop.viewCart}</Link>
+              <Link viewTransition to="/cart">
+                {t.shop.viewCart}
+              </Link>
             </>
           )}
         </p>

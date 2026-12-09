@@ -43,7 +43,7 @@ src/
   assets/
     products/             # Render konsep produk dalam WebP
     visuals/              # Visual lifestyle dalam WebP
-  components/             # Brand, Navbar, LanguageSwitch, ScentDialog, SiteLayout, RequireAuth
+  components/             # Brand, Navbar, LanguageSwitch, ScentDialog, SiteLayout, RequireAuth, ScrollManager
     shop/                 # Feedback (alert, loading, status), QuantityStepper
   context/                # LanguageContext, AuthContext (sesi + role), CartContext (localStorage)
   pages/                  # Home, Shop, Cart (+checkout), Login, Register, Account, Admin, 404
@@ -65,7 +65,8 @@ src/
     tokens.css            # Warna, font, spacing, radius, shadow, motion
     global.css            # Layout, komponen, dan breakpoint responsif
     shop.css              # Halaman toko, akun, dan admin
-  App.tsx                 # Provider + daftar route
+  routes.tsx              # Daftar route (data router), halaman lazy + preload saat idle
+  App.tsx                 # Provider + RouterProvider
   main.tsx                # Entry React dan import font/style
 components/ui/            # Primitive shadcn/ui (Button, Card, Dialog, Sheet, Tabs, Table, …)
 supabase/
@@ -113,7 +114,19 @@ Gunakan square untuk product stills, landscape untuk lifestyle. Pertahankan ruan
 
 **Social media:** isi `src/data/site.ts` dengan URL Instagram/TikTok asli dan alamat email sebenarnya. Nilai `null` menampilkan “Segera hadir / Coming soon” tanpa tautan palsu. Contoh format data: Instagram dan TikTok berupa URL HTTPS penuh; email berupa alamat email saja, tanpa `mailto:`. Komponen footer menambahkan `mailto:` secara otomatis.
 
-**Urutan section:** edit `src/App.tsx`. Navigasi menggunakan anchor ID asli, bukan URL detail palsu.
+**Urutan section:** edit `src/pages/HomePage.tsx`. Navigasi menggunakan anchor ID asli, bukan URL detail palsu.
+
+## Navigasi SPA
+
+Semua halaman berjalan sebagai Single Page Application di atas data router React Router (`createBrowserRouter` di `src/main.tsx`, route di `src/routes.tsx`). Pindah halaman tidak pernah me-reload browser.
+
+- **Tanpa kedip loading:** kode halaman diambil dulu, baru router berpindah, jadi halaman lama tetap tampil sampai halaman baru siap. Saat halaman pertama idle, kode Shop/Cart/Login/Register/Account dan katalog produk dimuat lebih dulu. Kode Admin hanya dimuat saat dibuka.
+- **Transisi halus:** link dan `navigate()` antar-halaman memakai `viewTransition` (View Transitions API). Halaman lama memudar, halaman baru muncul dengan sedikit naik, dan header tetap diam. Browser tanpa API ini langsung berpindah. Dengan _Reduce Motion_, animasi dimatikan.
+- **Posisi scroll:** `ScrollManager` membuka halaman baru dari atas, mengembalikan posisi saat Back/Forward dan reload, serta membuka `/#section` tepat di section tersebut. Link `<a href="#…">` di halaman yang sama ikut lewat router agar setiap entri history bisa dipulihkan. Pengecualiannya link di dalam dialog, yang tetap native.
+- **Katalog:** `/shop` menyimpan katalog selama tab terbuka, jadi kunjungan berikutnya langsung tampil, lalu diperbarui di latar belakang. Data admin selalu diambil ulang.
+- **Progress bar** tipis di atas layar hanya muncul jika perpindahan menunggu jaringan lebih dari 150 ms.
+
+Saat menambah link antar-halaman, gunakan `<Link viewTransition to="…">`. Route baru ditambahkan di `src/routes.tsx` dan `SPA_ROUTES` (`vite.config.ts`).
 
 ## Form minat: mode lokal yang jujur
 

@@ -1,25 +1,30 @@
-import { Suspense } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useNavigation } from 'react-router';
 import { Navbar } from './Navbar';
 import { ScrollManager } from './ScrollManager';
 import { Footer } from '../sections/Footer';
 import { LoadingRows } from './shop/Feedback';
 
-export function SiteLayout() {
+/** `loading`: first visit to a lazy page, before its code has arrived. */
+export function SiteLayout({ loading = false }: { loading?: boolean }) {
+  const busy = useNavigation().state !== 'idle' || loading;
   return (
     <>
-      <ScrollManager />
+      {!loading && <ScrollManager />}
+      {/* Appears only when a page switch takes longer than a moment. */}
+      <div
+        className="route-progress"
+        data-active={busy || undefined}
+        aria-hidden="true"
+      />
       <Navbar />
-      <main id="main">
-        <Suspense
-          fallback={
-            <div className="container page-section">
-              <LoadingRows />
-            </div>
-          }
-        >
+      <main id="main" aria-busy={busy || undefined}>
+        {loading ? (
+          <div className="container page-section">
+            <LoadingRows />
+          </div>
+        ) : (
           <Outlet />
-        </Suspense>
+        )}
       </main>
       <Footer />
     </>

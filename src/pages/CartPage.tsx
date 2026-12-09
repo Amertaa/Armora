@@ -100,6 +100,7 @@ export default function CartPage() {
         <div className="empty-state">
           <p>{t.cart.empty}</p>
           <Link
+            viewTransition
             to="/shop"
             className={buttonVariants({ className: 'button button-dark' })}
           >
@@ -203,6 +204,7 @@ export default function CartPage() {
                   <p className="summary-hint">{t.cart.loginBody}</p>
                   <div className="auth-actions">
                     <Link
+                      viewTransition
                       to="/login?redirect=%2Fcart"
                       className={buttonVariants({
                         className: 'button button-dark',
@@ -211,6 +213,7 @@ export default function CartPage() {
                       {t.cart.loginCta}
                     </Link>
                     <Link
+                      viewTransition
                       to="/register?redirect=%2Fcart"
                       className={buttonVariants({
                         variant: 'outline',
@@ -294,7 +297,9 @@ function CheckoutForm({
       return;
     }
     cart.clear();
-    void navigate(`/account?order=${encodeURIComponent(data.order_number)}`);
+    void navigate(`/account?order=${encodeURIComponent(data.order_number)}`, {
+      viewTransition: true,
+    });
   }
 
   const field = (

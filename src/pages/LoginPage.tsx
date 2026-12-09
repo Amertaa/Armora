@@ -73,6 +73,7 @@ export default function LoginPage() {
     setSubmitting(false);
     void navigate(safeRedirect(redirect, isAdmin ? '/admin' : '/account'), {
       replace: true,
+      viewTransition: true,
     });
   }
 
@@ -148,6 +149,7 @@ export default function LoginPage() {
             <p className="auth-switch">
               {t.auth.noAccount}{' '}
               <Link
+                viewTransition
                 to={`/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
               >
                 {t.auth.register}

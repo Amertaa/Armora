@@ -162,7 +162,10 @@ export function Navbar() {
     const go = () =>
       document.getElementById(id)
         ? scrollToSection(id)
-        : void navigate({ pathname: '/', hash: `#${id}` });
+        : void navigate(
+            { pathname: '/', hash: `#${id}` },
+            { viewTransition: true },
+          );
 
     if (open) {
       // Wait for the mobile sheet to release its scroll lock.
@@ -223,6 +226,7 @@ export function Navbar() {
               label={copy.nav.language}
             />
             <Link
+              viewTransition
               to="/cart"
               className={buttonVariants({
                 variant: 'ghost',
@@ -240,6 +244,7 @@ export function Navbar() {
               )}
             </Link>
             <Link
+              viewTransition
               to={account.to}
               className={buttonVariants({
                 variant: 'ghost',
@@ -253,6 +258,7 @@ export function Navbar() {
               <account.Icon className="size-5" strokeWidth={1.6} />
             </Link>
             <Link
+              viewTransition
               to="/shop"
               className={buttonVariants({
                 className: 'button button-dark nav-cta',
@@ -323,18 +329,18 @@ export function Navbar() {
                   ))}
                 </nav>
                 <nav className="mobile-shop-links" aria-label={t.nav.shop}>
-                  <Link to="/shop" onClick={closeMenu}>
+                  <Link viewTransition to="/shop" onClick={closeMenu}>
                     <Store size={18} strokeWidth={1.6} />
                     {t.nav.shop}
                   </Link>
-                  <Link to="/cart" onClick={closeMenu}>
+                  <Link viewTransition to="/cart" onClick={closeMenu}>
                     <ShoppingBag size={18} strokeWidth={1.6} />
                     {t.nav.cart}
                     {count > 0 && (
                       <Badge className="nav-count-inline">{count}</Badge>
                     )}
                   </Link>
-                  <Link to={account.to} onClick={closeMenu}>
+                  <Link viewTransition to={account.to} onClick={closeMenu}>
                     <account.Icon size={18} strokeWidth={1.6} />
                     {account.label}
                   </Link>

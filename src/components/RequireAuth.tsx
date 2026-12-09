@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, Navigate, useLocation } from 'react-router';
+import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { buttonVariants } from '@/components/ui/button';
@@ -7,13 +7,16 @@ import { useAuth } from '../context/AuthContext';
 import { useCopy } from '../hooks/useCopy';
 import { LoadingRows, NotConfigured } from './shop/Feedback';
 
-/** Signed-in users only; with `admin`, profiles.role must be 'admin'. */
+/**
+ * Signed-in users only; with `admin`, profiles.role must be 'admin'.
+ * Wraps `children`, or the nested routes when used as a layout route.
+ */
 export function RequireAuth({
   admin = false,
   children,
 }: {
   admin?: boolean;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const { configured, loading, session, isAdmin } = useAuth();
   const { t } = useCopy();
@@ -48,6 +51,7 @@ export function RequireAuth({
           <AlertDescription>{t.admin.forbidden}</AlertDescription>
         </Alert>
         <Link
+          viewTransition
           to="/account"
           className={buttonVariants({ className: 'button button-dark mt-6' })}
         >
@@ -55,5 +59,5 @@ export function RequireAuth({
         </Link>
       </div>
     );
-  return children;
+  return children ?? <Outlet />;
 }

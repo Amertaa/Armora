@@ -114,6 +114,7 @@ export function ScentDialog({
             <ArrowUpRight className="size-4.25" />
           </a>
           <Link
+            viewTransition
             to={`/shop?scent=${scent.id}`}
             className={buttonVariants({
               variant: 'outline',

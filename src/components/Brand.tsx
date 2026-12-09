@@ -14,7 +14,12 @@ export function Brand({ className = '' }: { className?: string }) {
       {image}
     </a>
   ) : (
-    <Link to="/" className={`wordmark ${className}`} aria-label="ARMORA — Home">
+    <Link
+      viewTransition
+      to="/"
+      className={`wordmark ${className}`}
+      aria-label="ARMORA — Home"
+    >
       {image}
     </Link>
   );

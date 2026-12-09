@@ -82,7 +82,7 @@ export default function RegisterPage() {
       setCheckEmail(true);
       return;
     }
-    void navigate(redirect, { replace: true });
+    void navigate(redirect, { replace: true, viewTransition: true });
   }
 
   const messages = {
@@ -165,7 +165,10 @@ export default function RegisterPage() {
           {error && <ErrorNotice>{error}</ErrorNotice>}
           <p className="auth-switch">
             {t.auth.haveAccount}{' '}
-            <Link to={`/login?redirect=${encodeURIComponent(redirect)}`}>
+            <Link
+              viewTransition
+              to={`/login?redirect=${encodeURIComponent(redirect)}`}
+            >
               {t.auth.login}
             </Link>
           </p>

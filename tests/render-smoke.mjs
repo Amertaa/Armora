@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter } from 'react-router';
 import { createServer } from 'vite';
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
@@ -9,18 +9,14 @@ const server = await createServer({
 });
 try {
   const { default: App } = await server.ssrLoadModule('/src/App.tsx');
+  const { routes } = await server.ssrLoadModule('/src/routes.tsx');
   for (const language of ['id', 'en']) {
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
       value: { getItem: () => language },
     });
-    const html = renderToStaticMarkup(
-      createElement(
-        MemoryRouter,
-        { initialEntries: ['/'] },
-        createElement(App),
-      ),
-    );
+    const router = createMemoryRouter(routes, { initialEntries: ['/'] });
+    const html = renderToStaticMarkup(createElement(App, { router }));
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     assert.equal(
       new Set(ids).size,

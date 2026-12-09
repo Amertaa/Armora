@@ -95,6 +95,7 @@ export default function AccountPage() {
         <div className="account-actions">
           {isAdmin && (
             <Link
+              viewTransition
               to="/admin"
               className={buttonVariants({
                 variant: 'outline',
@@ -140,6 +141,7 @@ export default function AccountPage() {
         <div className="empty-state">
           <p>{t.account.noOrders}</p>
           <Link
+            viewTransition
             to="/shop"
             className={buttonVariants({ className: 'button button-dark' })}
           >

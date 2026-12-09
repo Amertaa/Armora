@@ -5,7 +5,7 @@ import { copyFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
-// Client-side routes (see src/App.tsx). Static hosts have no SPA fallback,
+// Client-side routes (see src/routes.tsx). Static hosts have no SPA fallback,
 // so each route gets its own folder with a copy of index.html, plus 404.html.
 const SPA_ROUTES = ['shop', 'cart', 'login', 'register', 'account', 'admin'];
 
